@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Wish For You</title>
+    <style>
+        /* CSS: Styling the page */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 90%;
+            max-width: 400px;
+            animation: popIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            color: #ffd700; /* Gold color */
+        }
+
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .wisher-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+            background-color: rgba(0,0,0,0.2);
+            padding: 5px 15px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        .input-area {
+            margin-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 20px;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn-create {
+            background-color: #ffd700;
+            color: #333;
+            width: 100%;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            display: none; /* Hidden until name is entered */
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Happy New Year!</h1>
+        <p class="message">May your year be filled with success, happiness, and prosperity.</p>
+        
+        <div>From:</div>
+        <div class="wisher-name" id="displayName">Loading...</div>
+
+        <div class="input-area">
+            <p style="font-size: 0.9rem;">Create your own wish here:</p>
+            <input type="text" id="username" placeholder="Enter your name...">
+            <button class="btn-create" onclick="createLink()">Create Magic Link</button>
+            
+            <button class="btn-whatsapp" id="shareBtn" onclick="shareOnWhatsApp()">
+                Share on WhatsApp 
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // 1. Get the current URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // 2. Check if 'n' (name) exists in the URL
+        // If yes, use it. If no, default to "Your Friend"
+        const senderName = urlParams.get('n') || "Your Friend";
+        
+        // 3. Display the name on the screen
+        // We use innerText to prevent XSS (security)
+        document.getElementById('displayName').innerText = senderName;
+
+        // 4. Function to Create the Link
+        function createLink() {
+            const inputName = document.getElementById('username').value.trim();
+            const shareBtn = document.getElementById('shareBtn');
+
+            if (inputName === "") {
+                alert("Please enter your name first!");
+                return;
+            }
+
+            // Show the share button
+            shareBtn.style.display = "block";
+            shareBtn.innerText = "Share as " + inputName;
+            
+            // Optional: Scroll to button
+            shareBtn.scrollIntoView({behavior: "smooth"});
+        }
+
+        // 5. Function to Share on WhatsApp
+        function shareOnWhatsApp() {
+            const inputName = document.getElementById('username').value.trim();
+            
+            // Get the base URL (e.g., website.com/index.html)
+            const baseUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            
+            // Construct the new URL with the user's name encoded
+            // encodeURIComponent handles spaces and special characters
+            const newUrl = `${baseUrl}?n=${encodeURIComponent(inputName)}`;
+            
+            // Create the WhatsApp message
+            const message = `*${inputName}* sent you a special wish! 🎁\n\nSee it here: ${newUrl}`;
+            
+            // Open WhatsApp
+            // Use 'wa.me' API which works on both mobile and desktop
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
